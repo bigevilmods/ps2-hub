@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>PS2 HUB</title>
+<style>body{background:radial-gradient(ellipse at top,#0d3777,#020919);color:white;display:grid;place-items:center;height:100vh;margin:0;font:20px system-ui}main{max-width:28em;text-align:center;padding:2em}span{color:#29ccff}</style>
+<main><h1>PS2 <span>HUB</span></h1><p></p></main>
+<script>
+const hash=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search)
+history.replaceState(null,'','/')
+const lang=navigator.language.split('-')[0]
+document.documentElement.lang=lang
+document.documentElement.dir=lang==='ar'?'rtl':'ltr'
+const msg={
+pt:['Volte ao aplicativo e clique em Entrar.','Link inválido ou expirado. Volte ao aplicativo e reenvie a confirmação.','E-mail confirmado!'],
+en:['Return to the app and sign in.','Invalid or expired link. Resend confirmation in the app.','Email confirmed!'],
+es:['Vuelve a la aplicación e inicia sesión.','Enlace no válido o caducado. Reenvía la confirmación en la aplicación.','¡Correo confirmado!'],
+fr:['Retournez dans l’application et connectez-vous.','Lien invalide ou expiré. Renvoyez la confirmation dans l’application.','Adresse confirmée !'],
+ar:['ارجع إلى التطبيق وسجل الدخول.','الرابط غير صالح أو منتهي الصلاحية. أعد إرسال التأكيد من التطبيق.','تم تأكيد البريد الإلكتروني!']
+}
+const m=msg[lang]||msg.en
+document.querySelector('p').textContent=hash.has('error')||query.has('error')?m[1]:(hash.has('access_token')?m[2]+' ':'')+m[0]
+</script>

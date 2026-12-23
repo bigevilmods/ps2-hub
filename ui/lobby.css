@@ -1,0 +1,102 @@
+.lobby {
+ display:grid;
+ grid-template-columns:minmax(280px,29%) minmax(0,1fr);
+ gap:1.25vw;
+ margin-bottom:1.2em;
+}
+.club {
+ height:clamp(370px,54vh,740px);
+ display:flex;
+ flex-direction:column;
+ background:linear-gradient(145deg,#081b3b,#030b1d 65%);
+ border:1px solid #264979;
+ border-radius:16px;
+ overflow:hidden;
+ font-size:clamp(14px,1vw,20px);
+}
+.club h3 {
+ display:flex;align-items:center;gap:.62em;
+ margin:0;padding:.85em 1em;
+ font-size:1.05em;
+ background:linear-gradient(105deg,#102a59,#081329);
+ border-bottom:1px solid #25467a;
+}
+.club svg{width:1.3em;height:1.3em;stroke:#7acaff;fill:none;stroke-width:1.8;stroke-linejoin:round}
+.club h3 .link,#memberCount{margin-inline-start:auto;font-size:.82em}
+#memberCount{border-radius:2em;background:#073e84;padding:.15em .7em;color:#c2e7ff}
+#findMember{margin:.8em .9em .5em;width:calc(100% - 1.8em);font-size:.93em}
+.filters{display:flex;flex-wrap:wrap;gap:.25em;padding:0 .9em .65em;border-bottom:1px solid #193964}
+.filters button{font-size:.83em;padding:.32em .55em;color:#bbd7ff;border-radius:20px}
+.filters .active{color:white}
+#members,#roomLog{overflow-y:auto;scrollbar-color:#23528e #041026;scrollbar-width:thin;flex:1;min-height:0;overscroll-behavior:contain}
+.person,.who{display:flex;gap:.7em;align-items:center;text-align:start;width:100%}
+.person{padding:.7em 1em;border-radius:0;border-bottom:1px solid #132d53}
+.person:hover{background:#0b244b}
+.face{display:grid;place-items:center;width:2.75em;aspect-ratio:1;flex:none;border-radius:50%;position:relative;background:linear-gradient(120deg,#1556b7,#072452);color:#d9f4ff;border:1px solid #3e75bc;overflow:hidden}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.handle{display:flex;flex-direction:column;gap:.24em;overflow-wrap:anywhere;min-width:0}
+.handle bdi{font-weight:600}
+.badges{display:flex;flex-wrap:wrap;gap:.35em}
+.rank{border-radius:5px;padding:.12em .55em;font-size:.73em;font-weight:650;color:#c0cbde;background:#24324d;border:1px solid #546079}
+.rank.moderator{background:#42294e;color:#f7bdff;border-color:#9659ac}
+.rank.staff{background:#443019;color:#ffd58c;border-color:#986726}
+.rank.modder{background:#053541;color:#65f1db;border-color:#167579}
+.talk{background:radial-gradient(ellipse at top right,#082459,#030c20 62%)}
+#roomLog{padding:.9em 1.15em;overflow-anchor:none}
+.bubble{width:fit-content;max-width:88%;margin-bottom:.65em;padding:.6em .85em;background:#0a1a34;border:1px solid #203d66;border-radius:4px 15px 15px}
+.bubble.mine{margin-inline-start:auto;background:#092b5a;border-color:#225da3;border-radius:15px 4px 15px 15px}
+.bubble p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.35em 0 .1em;line-height:1.42}
+.bubble .face{width:2em}
+.bubble .handle{flex-direction:row;flex-wrap:wrap;gap:.55em;align-items:center}
+.bubble time{margin-inline-start:auto;color:#95afcf;font-size:.75em;white-space:nowrap}
+.bubble .remove{padding:.05em .33em;color:#aec8e8}
+.bubble .remove:hover{background:#831f43;border-color:#cc5c74}
+#chatForm{display:flex;gap:.65em;padding:1em;border-top:1px solid #25467a;background:#061227}
+#chatInput{min-width:0}
+#chatForm button{white-space:nowrap}
+.gate,.quiet{display:grid;place-items:center;flex:1;color:#acc5e6;text-align:center}
+#roomLog .quiet{height:95%;margin:0}
+@media(max-width:980px){.lobby{grid-template-columns:275px minmax(0,1fr)}.bubble{max-width:96%}.who{flex-wrap:wrap}}
+@media(max-width:720px){.lobby{grid-template-columns:1fr}.club:first-child{height:300px}}
+#admin,.rank.admin{color:#ffda72;border:1px solid #bd8f35;background:linear-gradient(125deg,#422e0b,#201709)}
+dialog:has(.adminPanel){width:min(880px,94vw);border-color:#3a6db9}
+.adminTabs{display:flex;flex-wrap:wrap;gap:.45em;margin:1em 0;border-bottom:1px solid #275489;padding-bottom:.8em}
+.adminTabs button{font-size:.94em}
+.adminPanel .line button{white-space:nowrap}
+#adminList{max-height:55vh;overflow:auto;margin-top:.8em;scrollbar-color:#3264a2 #081327}
+.adminRow{display:flex;justify-content:space-between;align-items:center;gap:.8em;padding:.9em .55em;border-top:1px solid #25467a}
+.adminRow>div:first-child{min-width:0;overflow-wrap:anywhere}
+.adminRow>div:last-child{display:flex;gap:.4em;flex-wrap:wrap;justify-content:end}
+.adminRow small{display:block;color:#9db9dc;margin-top:.4em}
+.adminRow button{border:1px solid #305e9e;background:#0a2a52;font-size:.88em}
+.adminRow button:hover{background:#005bde}
+.adminRow p{margin:.4em 0}
+#friends{border:1px solid #255099;color:#b4dcff;background:#08182f}
+#friends.hasMail{color:white;border-color:#10bafa;background:#084a9a}
+.presence{display:inline-flex;align-items:center;gap:.32em;color:#a2b2c9;font-size:.76em;font-weight:500}
+.presence:before{content:"";width:.68em;height:.68em;background:#748298;border-radius:50%}
+.presence.online{color:#6af3bd}
+.presence.online:before{background:#24d995;box-shadow:0 0 7px #22d48399}
+dialog:has(#social){width:min(980px,96vw);padding:1.2em}
+#socialTabs{display:flex;gap:.5em;margin:.5em 0 1em}
+.socialGrid{display:grid;grid-template-columns:minmax(255px,34%) minmax(0,1fr);height:min(62vh,640px);border:1px solid #264979;border-radius:14px;overflow:hidden;background:#050f23}
+#friendsList,#dmLog{overflow:auto;scrollbar-color:#255592 #071327;scrollbar-width:thin}
+#friendsList{border-inline-end:1px solid #264979}
+#friendsList .quiet{padding:1em}
+#friendsList .person{font-size:.9em}
+#friendsList .request{padding:.65em;border-bottom:1px solid #264979}
+.request .person{padding:.4em 0;border:0}
+.request button{font-size:.85em}
+.counter{margin-inline-start:auto;padding:.16em .45em;background:#116bec;color:white;border-radius:1em}
+#dmPane{display:flex;min-width:0;min-height:0;flex-direction:column;background:radial-gradient(ellipse at top,#112c58,transparent 85%)}
+.dmHeader,#dmForm{display:flex;gap:.7em;align-items:center;background:#081934;padding:.8em}
+.dmHeader{border-bottom:1px solid #25477a}
+.dmHeader .who{flex:1;min-width:0}
+.dmHeader button{font-size:.8em}
+#dmLog{flex:1;min-height:0;padding:1em;overflow-anchor:none}
+#dmLog .bubble{max-width:82%}
+#dmLog time{display:block;font-size:.7em;color:#a7c4e8;text-align:end}
+#dmForm input{min-width:0}
+#dmPane>.quiet{flex:0 0 auto;margin:auto;padding:1em}
+@media(max-width:1050px){main section button{font-size:13px;padding:.6em}#language{max-width:16vw}}
+@media(max-width:700px){.socialGrid{grid-template-columns:1fr;grid-template-rows:30% 70%}}

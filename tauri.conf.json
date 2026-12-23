@@ -1,0 +1,32 @@
+{
+  "productName": "PS2 HUB",
+  "version": "1.0.0",
+  "identifier": "br.ps2hub.desktop",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "PS2 HUB",
+        "width": 1360,
+        "height": 750,
+        "minWidth": 880,
+        "minHeight": 580,
+        "maximized": true,
+        "visible": false,
+        "backgroundColor": "#010719",
+        "theme": "Dark"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost https://*.supabase.co wss://*.supabase.co; frame-src https://www.youtube-nocookie.com; img-src https://*.supabase.co 'self' blob: data:"
+    }
+  },
+  "bundle": {
+    "icon": [
+      "icons/icon.ico"
+    ]
+  }
+}

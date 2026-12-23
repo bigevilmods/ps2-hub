@@ -1,0 +1,12 @@
+{
+  "project_id": "PS2_hub",
+  "storage": {
+    "buckets": {
+      "packages": {"public":true,"file_size_limit":"50MiB"},
+      "avatars": {"public":true,"file_size_limit":"2MiB","allowed_mime_types":["image/webp"]},
+      "covers": {"public":true,"file_size_limit":"5MiB","allowed_mime_types":["image/webp"]}
+    }
+  },
+  "functions": {"moderate":{"verify_jwt":false}}
+}
+

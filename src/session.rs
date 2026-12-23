@@ -1,13 +1,18 @@
 use windows_sys::Win32::{Foundation::ERROR_NOT_FOUND, Security::Credentials::*};
 
-fn vault_target() -> Vec<u16> {
-    format!(
-        "PS2 HUB/{}\0",
-        option_env!("SUPABASE_URL").unwrap_or("unconfigured")
-    )
-    .encode_utf16()
-    .collect()
+fn vault_target(name: &str) -> Vec<u16> {
+    format!("PS2 HUB/{name}\0").encode_utf16().collect()
 }
+pub(crate) fn vault_read(name: &str) -> Result<Option<String>, String> {
+    read(&vault_target(name))
+}
+pub(crate) fn vault_write(name: &str, token: Option<String>) -> Result<(), String> {
+    write(&mut vault_target(name), token)
+}
+const SESSION: &str = match option_env!("SUPABASE_URL") {
+    Some(url) => url,
+    None => "unconfigured",
+};
 fn missing() -> Result<(), String> {
     let err = std::io::Error::last_os_error();
     if err.raw_os_error() == Some(ERROR_NOT_FOUND as i32) {
@@ -69,11 +74,11 @@ fn write(target: &mut [u16], token: Option<String>) -> Result<(), String> {
 
 #[tauri::command]
 pub fn session_read() -> Result<Option<String>, String> {
-    read(&vault_target())
+    vault_read(SESSION)
 }
 #[tauri::command]
 pub fn session_write(token: Option<String>) -> Result<(), String> {
-    write(&mut vault_target(), token)
+    vault_write(SESSION, token)
 }
 
 #[test]

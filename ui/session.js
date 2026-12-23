@@ -77,6 +77,7 @@ async function signOut(){
  ++authEpoch
  await authLock(()=>invoke('session_write',{token:null}))
  const headers=session&&authHeaders()
+ await disconnectGithub().catch(()=>{})
  stopPresence()
  clearLogin()
  live()

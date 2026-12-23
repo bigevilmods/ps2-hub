@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 mod confirmation;
 mod github;
+mod github_login;
 mod session;
 mod updater;
 use std::io::Write;
@@ -161,6 +162,9 @@ fn open_public(kind: String, value: String) -> Result<(), String> {
         };
         format!("{prefix}PS2HUB%3A{value}")
     };
+    open_link(&link)
+}
+fn open_link(link: &str) -> Result<(), String> {
     std::process::Command::new("explorer.exe")
         .arg(link)
         .spawn()
@@ -181,6 +185,11 @@ fn main() {
             github::github_file,
             github::github_release,
             github::download_mod,
+            github_login::github_account,
+            github_login::github_connect,
+            github_login::github_disconnect,
+            github_login::github_poll,
+            github_login::github_verify_page,
             open_public,
             session::session_read,
             session::session_write,

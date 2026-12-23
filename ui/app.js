@@ -154,6 +154,7 @@ async function action(act){
  case 'updateRestart':return invoke('update_restart')
  case 'refresh':return startup()
  case 'github':return githubEditor()
+ case 'ghConnect':case 'ghDisconnect':case 'ghOpen':return githubAction(a)
  case 'previewRepo':return previewRepo()
  case 'editRepo':return githubEditor(p)
  case 'unlink':await patchSource(v,{github_repo:null,github_asset:null,github_tag:null});return reopen(v)

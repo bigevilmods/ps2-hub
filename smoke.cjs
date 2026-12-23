@@ -9,7 +9,7 @@ const localStorage = {config:'obsolete',getItem:k=>store.get(k),setItem:(k,v)=>s
 const posts = []
 const requests = []
 let storedToken=null
-const window = {addEventListener(name,fn){this[name]=fn},scrollTo(){},__TAURI__:{core:{invoke: async (cmd,args)=>cmd==='session_read'?storedToken:cmd==='session_write'?(storedToken=args.token):cmd==='github_file'?{repo:'other/project',tag:'v1.0',assets:[{id:1,name:'Mod.zip',size:20}]}:cmd==='github_release'?(window.ghError?Promise.reject(window.ghError):window.release):cmd==='download_mod'?(window.downloaded=args,'saved'):cmd==='settings'?['https://test.supabase.co','sb_publishable_example']:cmd==='catalog'?(window.offline?Promise.reject(Error('offline')):posts):cmd==='confirmation_page'?true:cmd==='update_check'?(window.updateError?Promise.reject(window.updateError):window.update):cmd==='update_restart'?(window.restarted=true):undefined}}}
+const window = {addEventListener(name,fn){this[name]=fn},scrollTo(){},__TAURI__:{core:{invoke: async (cmd,args)=>cmd==='session_read'?storedToken:cmd==='session_write'?(storedToken=args.token):cmd==='github_account'?(window.ghAccount||null):cmd==='github_connect'?{code:'ABCD-1234',interval:5}:cmd==='github_poll'?(typeof window.ghPoll==='string'?Promise.reject(window.ghPoll):window.ghPoll):cmd==='github_disconnect'?(window.ghAccount=null):cmd==='github_verify_page'?(window.ghOpened=true,undefined):cmd==='github_file'?{repo:'other/project',tag:'v1.0',assets:[{id:1,name:'Mod.zip',size:20}]}:cmd==='github_release'?(window.ghError?Promise.reject(window.ghError):window.release):cmd==='download_mod'?(window.downloaded=args,'saved'):cmd==='settings'?['https://test.supabase.co','sb_publishable_example']:cmd==='catalog'?(window.offline?Promise.reject(Error('offline')):posts):cmd==='confirmation_page'?true:cmd==='update_check'?(window.updateError?Promise.reject(window.updateError):window.update):cmd==='update_restart'?(window.restarted=true):undefined}}}
 const fetch=async(path,opts)=>{
  if(path.endsWith('grant_type=refresh_token')){
   assert.equal(JSON.parse(opts.body).refresh_token,storedToken)
@@ -190,6 +190,42 @@ vm.runInContext(`(async()=>{
  assert.equal(list('Meus Downloads').length,1)
  assert.equal(repoName('https://github.com/dev/mod.git'),'dev/mod')
  assert.throws(()=>repoName('https://example.com/dev/mod'))
+ const ghForm=$('#github')
+ ghForm.elements={repo:{value:''},title:{value:''},description:{value:'My text'}}
+ ghForm.querySelector=()=>({})
+ await action('github')
+ assert.match($('#githubLogin').innerHTML,/type="button"[^>]*data-act="ghConnect"/)
+ await action('ghConnect')
+ assert.match($('#githubLogin').innerHTML,/ABCD-1234/)
+ await action('ghOpen')
+ assert.equal(window.ghOpened,true)
+ window.ghPoll=5
+ assert.equal(await pollGithub(ghForm),5)
+ window.ghPoll='GitHub'
+ assert.equal(await pollGithub(ghForm),0)
+ assert.match($('#githubLogin').innerHTML,/ABCD-1234/)
+ window.ghPoll='GitHub denied'
+ assert.equal(await pollGithub(ghForm),null)
+ assert.ok($('#githubLogin').innerHTML.includes(esc(t('A autorização foi recusada.'))))
+ await action('ghConnect')
+ window.ghPoll=null
+ window.ghAccount={login:'dev',repos:[{repo:'dev/cool-mod',name:'cool-mod',description:'Repo text'},{repo:'dev/<b>',name:'<b>',description:''}]}
+ pauseUntil=Date.now()+99999
+ assert.equal(await pollGithub(ghForm),null)
+ assert.equal(pauseUntil,0)
+ assert.match($('#githubLogin').innerHTML,/dev[/]cool-mod/)
+ assert.match($('#githubLogin').innerHTML,/dev[/]&lt;b&gt;/)
+ window.release={tag:'v1.0',assets:[{name:'cool.zip',size:9,id:7}]}
+ await chooseRepo('dev/cool-mod')
+ assert.equal(ghForm.elements.repo.value,'dev/cool-mod')
+ assert.equal(ghForm.elements.title.value,'cool mod')
+ assert.equal(ghForm.elements.description.value,'My text')
+ assert.equal(ghForm.preview.repo,'dev/cool-mod')
+ assert.match($('#assets').innerHTML,/value="7" selected/)
+ await action('ghDisconnect')
+ assert.equal(githubUser,null)
+ assert.match($('#githubLogin').innerHTML,/ghConnect/)
+ await action('close')
  const mod={github_tag:'v1.0',github_asset:'mod-1.0-PS2.zip'}
  const latest={tag:'v2.0',assets:[{name:'mod-2.0-PC.zip'},{name:'mod-2.0-PS2.zip'}]}
  assert.equal(matchingAsset(mod,latest).name,'mod-2.0-PS2.zip')
@@ -329,8 +365,10 @@ vm.runInContext(`(async()=>{
  await action('adminApply:'+target+':moderator')
  assert.equal(window.roleUpdate.target,'helper')
  assert.equal(window.roleUpdate.new_role,'moderator')
+ githubUser={login:'dev',repos:[]}
  await action('logout')
  assert.equal($('#admin').hidden,true)
+ assert.equal(githubUser,null)
  assert.equal(historyRows.length,0)
  assert.equal(await invoke('session_read'),null)
  await startup()

@@ -1,4 +1,4 @@
-use super::{valid_ext, valid_id, MAX_RELEASE};
+use super::{github_login::api_get, valid_ext, valid_id, MAX_RELEASE};
 use reqwest::{Method, Response, Url};
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -19,7 +19,7 @@ fn valid_repo(repo: &str) -> bool {
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
 }
-fn client() -> Result<reqwest::Client, String> {
+pub(crate) fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .https_only(true)
         .user_agent("PS2-HUB/1.0")
@@ -90,22 +90,21 @@ pub async fn github_release(repo: String) -> Result<Value, String> {
     if !valid_repo(&repo) {
         return Err("GitHub 404".into());
     }
-    let url = Url::parse(&format!(
-        "https://api.github.com/repos/{repo}/releases/latest"
-    ))
-    .map_err(|_| "GitHub 404")?;
-    let response = send(Method::GET, url, 20).await?;
+    let response = api_get(&format!("repos/{repo}/releases/latest")).await?;
     if !response.status().is_success() {
-        let status = response.status().as_u16();
-        let headers = response.headers().clone();
-        let message = response.text().await.unwrap_or_default();
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs();
-        return Err(rate_error(status, &headers, &message, now));
+        return Err(response_error(response).await);
     }
     parse(response.json().await.map_err(|_| "GitHub")?)
+}
+pub(crate) async fn response_error(response: Response) -> String {
+    let status = response.status().as_u16();
+    let headers = response.headers().clone();
+    let message = response.text().await.unwrap_or_default();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    rate_error(status, &headers, &message, now)
 }
 
 fn rate_error(

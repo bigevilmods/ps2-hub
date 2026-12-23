@@ -2,6 +2,7 @@
 mod confirmation;
 mod github;
 mod session;
+mod updater;
 use std::io::Write;
 use tauri::Manager;
 
@@ -168,6 +169,7 @@ fn open_public(kind: String, value: String) -> Result<(), String> {
 }
 
 fn main() {
+    updater::start();
     tauri::Builder::default()
         .on_page_load(|webview, payload| {
             if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
@@ -183,6 +185,8 @@ fn main() {
             session::session_read,
             session::session_write,
             system_language,
+            updater::update_check,
+            updater::update_restart,
             settings,
             catalog,
             download

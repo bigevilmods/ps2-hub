@@ -9,7 +9,7 @@ const localStorage = {config:'obsolete',getItem:k=>store.get(k),setItem:(k,v)=>s
 const posts = []
 const requests = []
 let storedToken=null
-const window = {addEventListener(name,fn){this[name]=fn},scrollTo(){},__TAURI__:{core:{invoke: async (cmd,args)=>cmd==='session_read'?storedToken:cmd==='session_write'?(storedToken=args.token):cmd==='github_file'?{repo:'other/project',tag:'v1.0',assets:[{id:1,name:'Mod.zip',size:20}]}:cmd==='github_release'?(window.ghError?Promise.reject(window.ghError):window.release):cmd==='download_mod'?(window.downloaded=args,'saved'):cmd==='settings'?['https://test.supabase.co','sb_publishable_example']:cmd==='catalog'?(window.offline?Promise.reject(Error('offline')):posts):cmd==='confirmation_page'?true:undefined}}}
+const window = {addEventListener(name,fn){this[name]=fn},scrollTo(){},__TAURI__:{core:{invoke: async (cmd,args)=>cmd==='session_read'?storedToken:cmd==='session_write'?(storedToken=args.token):cmd==='github_file'?{repo:'other/project',tag:'v1.0',assets:[{id:1,name:'Mod.zip',size:20}]}:cmd==='github_release'?(window.ghError?Promise.reject(window.ghError):window.release):cmd==='download_mod'?(window.downloaded=args,'saved'):cmd==='settings'?['https://test.supabase.co','sb_publishable_example']:cmd==='catalog'?(window.offline?Promise.reject(Error('offline')):posts):cmd==='confirmation_page'?true:cmd==='update_check'?(window.updateError?Promise.reject(window.updateError):window.update):cmd==='update_restart'?(window.restarted=true):undefined}}}
 const fetch=async(path,opts)=>{
  if(path.endsWith('grant_type=refresh_token')){
   assert.equal(JSON.parse(opts.body).refresh_token,storedToken)
@@ -66,6 +66,18 @@ vm.runInContext(`(async()=>{
  await ready
  assert.equal(url,'https://test.supabase.co')
  assert.equal(failed,false)
+ await checkUpdate()
+ render()
+ assert.equal($('#update').hidden,true)
+ window.updateError='denied'
+ await checkUpdate()
+ assert.equal($('#update').hidden,true)
+ window.updateError=null;window.update='1.2.0'
+ await checkUpdate()
+ assert.equal($('#update').hidden,false)
+ assert.match($('output').textContent,/1[.]2[.]0/)
+ await action('updateRestart')
+ assert.equal(window.restarted,true)
  window.offline=true
  await startup()
  assert.equal(failed,true)

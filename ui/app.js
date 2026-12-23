@@ -78,6 +78,9 @@ function render(){
  }
  navigation()
  adminVisibility();socialBadge()
+ $('#update').hidden=!updateVersion
+ $('#update').textContent='↻ '+t('Reiniciar para atualizar')
+ $('#update').title=updateVersion
  $('#account').textContent=session?t('Minha conta')+(unread?' 🔔 '+unread:''):t('Entrar')
  $('#status').innerHTML=loading?t('Conectando…'): (failed?t('Sem conexão')+' · ':'')+btn('refresh',t('Atualizar')+' ↻','link')
  $('#publish').disabled=$('#account').disabled=!url||restoring
@@ -96,6 +99,19 @@ function render(){
  page==='Comunidade'||page===p.category||page==='Recursos'&&subResources.includes(p.category)||list(page).includes(p.id))
  if(page==='Comunidade'&&!term){const followed=list('following');rows.sort((a,b)=>Number(followed.includes(b.owner_id))-Number(followed.includes(a.owner_id)));return showCommunity(rows)}
  $('#body').innerHTML='<h2>'+esc(term?t('Resultados da busca'):t(page))+'</h2>'+(rows.length?'<div class="grid">'+rows.map(card).join('')+'</div>':'<p>'+t('Nenhum item encontrado.')+'</p>'+btn('go:Início',t('Voltar ao início'),'primary'))
+}
+let updateVersion='',updateFailed=false
+// The Rust side downloads and installs. The new version runs after a restart.
+async function checkUpdate(){
+ if(!invoke||updateVersion)return
+ try{
+  updateVersion=await invoke('update_check')||''
+  if(!updateVersion)return
+  render();toast(t('Atualização instalada. Reinicie o PS2 HUB para usar a versão')+' '+updateVersion)
+ }catch{
+  if(!updateFailed)toast(t('Não foi possível instalar a atualização. Baixe a nova versão no GitHub.'))
+  updateFailed=true
+ }
 }
 async function connect(u,k){
  u=u.trim().replace(/\/$/,'');k=k.trim()
@@ -135,6 +151,7 @@ async function action(act){
  case 'close':$('dialog').close();return
  case 'go':itemId=null;page=v; $('input[type=search]').value='';window.scrollTo(0,0);break
  case 'slide':slide=Number(v);break
+ case 'updateRestart':return invoke('update_restart')
  case 'refresh':return startup()
  case 'github':return githubEditor()
  case 'previewRepo':return previewRepo()
@@ -233,6 +250,8 @@ async function startup(){
 }
 window.addEventListener?.('online',()=>{if(!loading&&(failed||!session))startup();else if(session)ensureLogin().catch(()=>{})})
 const ready=startup()
+ready.then(checkUpdate)
+window.setInterval?.(checkUpdate,6*60*60*1000)
 if(invoke)invoke('system_language').then(locale=>{
  if(locale){systemLocale=locale;chooseLanguage(localStorage.language);render()}
 }).catch(()=>{})

@@ -39,7 +39,7 @@ fn client() -> Result<reqwest::Client, String> {
         .build()
         .map_err(|_| "GitHub".into())
 }
-async fn send(method: Method, url: Url, seconds: u64) -> Result<Response, String> {
+pub(crate) async fn send(method: Method, url: Url, seconds: u64) -> Result<Response, String> {
     client()?
         .request(method, url)
         .timeout(Duration::from_secs(seconds))
@@ -48,7 +48,7 @@ async fn send(method: Method, url: Url, seconds: u64) -> Result<Response, String
         .map_err(|_| "GitHub".into())
 }
 /// Requests a release file. Anything but 200 is an error.
-async fn package(method: Method, url: Url, seconds: u64) -> Result<Response, String> {
+pub(crate) async fn package(method: Method, url: Url, seconds: u64) -> Result<Response, String> {
     let response = send(method, url, seconds).await?;
     match response.status().as_u16() {
         200 => Ok(response),

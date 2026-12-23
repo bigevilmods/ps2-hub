@@ -66,3 +66,15 @@ Com a conta conectada, abra Comunidade e clique no nome de um membro para enviar
 A presença online é visível para usuários autenticados. O app sinaliza a conexão a cada 30 segundos e a presença expira após 90 segundos sem sinal. O ponto verde indica conexão recente, sem garantir que a pessoa esteja olhando a tela.
 
 O Supabase armazena o histórico. As políticas de acesso permitem leitura aos dois participantes. O painel administrativo do aplicativo não oferece acesso a mensagens privadas. Não há criptografia de ponta a ponta.
+
+## Atualização automática
+
+Ao abrir, e a cada 6 horas enquanto aberto, o aplicativo compara sua versão com o release mais recente de github.com/bigevilmods/ps2-hub. Se houver uma versão maior, ele baixa PS2-HUB.exe, confere o SHA-256 publicado no mesmo release e substitui o próprio arquivo. A nova versão passa a valer ao clicar em Reiniciar para atualizar ou na próxima abertura. O aplicativo precisa estar em uma pasta em que o usuário possa gravar. A versão 1.0.0 não tem esse recurso e precisa ser trocada manualmente uma vez.
+
+O SHA-256 detecta downloads corrompidos, mas não substitui uma assinatura digital: quem controlar a conta do GitHub controla as atualizações. Mantenha a verificação em duas etapas ativa.
+
+Para publicar uma versão, aumente version no Cargo.toml, compile para atualizar o Cargo.lock, faça commit e push e execute:
+
+    powershell -ExecutionPolicy Bypass -File scripts/release.ps1 -Publish
+
+O script compila sem gravar caminhos locais no executável e publica PS2-HUB.exe e PS2-HUB.exe.sha256. Sem -Publish, apenas gera os arquivos em dist.

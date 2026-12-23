@@ -1,6 +1,5 @@
 {
   "productName": "PS2 HUB",
-  "version": "1.0.0",
   "identifier": "br.ps2hub.desktop",
   "build": {
     "frontendDist": "ui"
